@@ -1,0 +1,611 @@
+<title>Thought Recall Reminder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+  /*
+    製品そのものは「夜に手元の端末で開かれる面」で、藍を地に真鍮で時刻を立てている。
+    この説明ページは昼にPCで読まれるので、関係を反転させた——藍が地から文字へ移り、
+    紙は藍に寄せた冷たい白になる。真鍮だけは役割を変えず、
+    「いつ・なぜ」にだけ使う。それがこの製品の主張そのものだからである。
+  */
+  :root {
+    --paper:      #F3F5F9;
+    --surface:    #FFFFFF;
+    --ink:        #16233A;
+    --ink-soft:   #56637E;
+    --ink-faint:  #8894AC;
+    --rule:       #D9DEE9;
+    --rule-soft:  #E7EBF2;
+    --brass:      #8A6720;
+    --brass-face: #F0E4CA;
+    --suou:       #97444F;
+
+    --step--1: 0.82rem;
+    --step-0:  1rem;
+    --step-1:  1.22rem;
+    --step-2:  1.55rem;
+    --step-3:  2.1rem;
+    --step-4:  2.9rem;
+
+    --measure: 34rem;
+    --display: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    --body: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", "SFMono-Regular", Menlo, monospace;
+  }
+
+  /* 既定の「システム」設定では data-theme が付かない。暗色はここだけが頼り */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:      #131E31;
+      --surface:    #1B2842;
+      --ink:        #E7EBF3;
+      --ink-soft:   #A2AEC7;
+      --ink-faint:  #74829E;
+      --rule:       #2E3F5E;
+      --rule-soft:  #26344E;
+      --brass:      #D6B26B;
+      --brass-face: #2B3550;
+      --suou:       #C2818A;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper:      #131E31;
+    --surface:    #1B2842;
+    --ink:        #E7EBF3;
+    --ink-soft:   #A2AEC7;
+    --ink-faint:  #74829E;
+    --rule:       #2E3F5E;
+    --rule-soft:  #26344E;
+    --brass:      #D6B26B;
+    --brass-face: #2B3550;
+    --suou:       #C2818A;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: var(--step-0);
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sheet {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 3.5rem 1.5rem 6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+  }
+
+  /* --- 見出しまわり ------------------------------------------------- */
+
+  h1, h2, h3 { text-wrap: balance; margin: 0; font-family: var(--display); }
+
+  h1 {
+    font-size: var(--step-4);
+    font-weight: 600;
+    letter-spacing: .01em;
+    line-height: 1.25;
+  }
+
+  h2 {
+    font-size: var(--step-2);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  h3 {
+    font-family: var(--body);
+    font-size: var(--step-0);
+    font-weight: 700;
+    line-height: 1.6;
+  }
+
+  p { margin: 0; max-width: var(--measure); }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  section { display: flex; flex-direction: column; gap: 1.5rem; }
+  .prose { display: flex; flex-direction: column; gap: .9rem; }
+
+  strong { font-weight: 700; }
+  em { font-style: normal; color: var(--brass); font-weight: 500; }
+
+  /* --- 冒頭 ---------------------------------------------------------- */
+
+  header { display: flex; flex-direction: column; gap: 1.25rem; }
+
+  .thesis {
+    font-family: var(--display);
+    font-size: var(--step-1);
+    line-height: 1.85;
+    color: var(--ink-soft);
+    max-width: var(--measure);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--ink-faint);
+  }
+  .meta b { color: var(--ink-soft); font-weight: 500; }
+
+  /* --- 2つのコスト ---------------------------------------------------- */
+
+  .costs { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+  @media (min-width: 40rem) { .costs { grid-template-columns: 1fr 1fr; } }
+
+  .cost {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    padding-top: 1rem;
+    border-top: 2px solid var(--ink);
+  }
+  .cost:nth-child(2) { border-top-color: var(--suou); }
+  .cost p { color: var(--ink-soft); font-size: var(--step--1); line-height: 1.8; }
+
+  /* --- 対比 ----------------------------------------------------------- */
+
+  .versus {
+    display: grid;
+    gap: 0;
+    grid-template-columns: 1fr;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+  }
+  @media (min-width: 40rem) { .versus { grid-template-columns: 1fr 1fr; } }
+
+  .versus > div { padding: 1.4rem 1.5rem; display: flex; flex-direction: column; gap: .4rem; }
+  .versus > div + div { border-top: 1px solid var(--rule); }
+  @media (min-width: 40rem) {
+    .versus > div + div { border-top: 0; border-left: 1px solid var(--rule); }
+  }
+  .versus dt {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .versus dd { margin: 0; font-size: var(--step-1); font-family: var(--display); }
+  .versus p { font-size: var(--step--1); color: var(--ink-soft); line-height: 1.8; }
+  .versus .mark { color: var(--brass); font-weight: 500; }
+
+  /* --- 流れ。順番そのものが情報なので番号を振る --------------------- */
+
+  ol.flow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+
+  ol.flow > li {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    gap: 0 1.25rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--rule);
+  }
+  ol.flow > li:last-child { border-bottom: 1px solid var(--rule); }
+
+  .step-n {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--ink-faint);
+    padding-top: .35rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .step-body { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+  .step-body > p { font-size: var(--step--1); color: var(--ink-soft); line-height: 1.8; }
+
+  /* 端末の出力と通知の中身。実物をそのまま置く */
+  .literal {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    line-height: 1.9;
+    background: var(--surface);
+    border: 1px solid var(--rule-soft);
+    padding: .85rem 1rem;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--ink-soft);
+  }
+  .literal b { color: var(--ink); font-weight: 500; }
+
+  /*
+    根拠。このプロダクトが唯一ぜんぶの決定に付けているもので、
+    真鍮はここだけに使う。飾りではなく「なぜ」の印である
+  */
+  .because {
+    border-left: 2px solid var(--brass);
+    padding: .1rem 0 .1rem 1rem;
+    font-family: var(--display);
+    font-size: var(--step--1);
+    line-height: 1.9;
+    color: var(--ink);
+    max-width: var(--measure);
+  }
+  .because span {
+    display: block;
+    font-family: var(--mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--brass);
+    font-size: .7rem;
+    margin-bottom: .2rem;
+  }
+
+  /* --- 時刻の決め方 --------------------------------------------------- */
+
+  .policies { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .1rem; }
+  .policies li {
+    display: grid;
+    grid-template-columns: 1.5rem 1fr;
+    gap: .75rem;
+    align-items: baseline;
+    padding: .55rem 0;
+    border-bottom: 1px solid var(--rule-soft);
+    font-size: var(--step--1);
+  }
+  .policies b { font-weight: 700; font-size: var(--step-0); }
+  .policies i { font-style: normal; color: var(--ink-soft); }
+  .policies .ord { font-family: var(--mono); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+
+  /* --- 応答の偏り。棒の長さがそのまま無応答率 ------------------------ */
+
+  .bars { display: flex; flex-direction: column; gap: .1rem; max-width: var(--measure); }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 3.25rem 1fr 3rem;
+    gap: .75rem;
+    align-items: center;
+    padding: .45rem 0;
+  }
+  .bar-row .hour, .bar-row .pct {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-soft);
+  }
+  .bar-row .pct { text-align: right; color: var(--ink); font-weight: 500; }
+  .track { height: .55rem; background: var(--rule-soft); position: relative; }
+  .fill { height: 100%; background: var(--suou); }
+  .fill.good { background: var(--brass-face); border: 1px solid var(--rule); }
+  .scale {
+    display: grid;
+    grid-template-columns: 3.25rem 1fr 3rem;
+    gap: .75rem;
+    font-family: var(--mono);
+    font-size: .7rem;
+    color: var(--ink-faint);
+    padding-top: .35rem;
+    border-top: 1px solid var(--rule);
+    margin-top: .35rem;
+  }
+  .scale .ends { display: flex; justify-content: space-between; }
+
+  /* --- 作った / 作っていない ------------------------------------------ */
+
+  .scope { display: grid; gap: 1.75rem; grid-template-columns: 1fr; }
+  @media (min-width: 40rem) { .scope { grid-template-columns: 1fr 1fr; } }
+  .scope ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .45rem; }
+  .scope li { font-size: var(--step--1); color: var(--ink-soft); line-height: 1.8; }
+  .scope li b { color: var(--ink); font-weight: 500; }
+
+  /* --- 締め ----------------------------------------------------------- */
+
+  .closing {
+    font-family: var(--display);
+    font-size: var(--step-3);
+    line-height: 1.55;
+    letter-spacing: .01em;
+    max-width: 22rem;
+  }
+  .closing .lift { color: var(--brass); }
+
+  footer {
+    border-top: 1px solid var(--rule);
+    padding-top: 1.5rem;
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--ink-faint);
+    line-height: 2;
+  }
+
+  a { color: var(--brass); text-underline-offset: .2em; }
+  a:focus-visible, :focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+</style>
+
+<div class="sheet">
+
+  <header>
+    <p class="eyebrow">Human Time Hack</p>
+    <h1>考えごとを預かり、<br>考えられるときに返す</h1>
+    <p class="thesis">
+      「あとで考えよう」を頭の中に置いておくのをやめる。預けた瞬間に手放して、
+      いま目の前にあることに全部使う。考えごとは、考えられるタイミングに、
+      <em>なぜその時刻なのかの説明つきで</em>戻ってくる。
+    </p>
+    <div class="meta">
+      <span><b>通知</b> Discord</span>
+      <span><b>回答</b> リンクを開いて1タップ</span>
+      <span><b>要件</b> 10 のうち 9 を実装</span>
+      <span><b>テスト</b> 625 件</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="prose">
+      <p class="eyebrow">問題</p>
+      <h2>考えるための準備に、考える時間が食われている</h2>
+      <p>
+        「あとで考えよう」と思ったとき、私たちは2つのコストを払っている。
+        どちらも考えることそのものではない。
+      </p>
+    </div>
+    <div class="costs">
+      <div class="cost">
+        <h3>思い出すコスト</h3>
+        <p>
+          「そういえば、あれどうしようか」と、自分でタイミングを探しにいく手間。
+          外すと忘れる。忘れたことにも気づかない。
+        </p>
+      </div>
+      <div class="cost">
+        <h3>抱え続けるコスト</h3>
+        <p>
+          目の前の仕事に集中しているあいだも、頭の片隅で未解決の問いが鳴り続ける。
+          この状態で、目の前のことに全力は出せない。
+        </p>
+      </div>
+    </div>
+    <div class="because">
+      <span>だから</span>
+      預けた瞬間にワーキングメモリから切り離せる。考えごとがゼロになるのではなく、
+      適切なタイミングへ先送りされる。Human Time が増えるのは、機械的な時間が
+      消えるからではなく、頭に余白が生まれるからである。
+    </div>
+  </section>
+
+  <section>
+    <div class="prose">
+      <p class="eyebrow">位置づけ</p>
+      <h2>タスク管理とは扱うものが違う</h2>
+    </div>
+    <dl class="versus">
+      <div>
+        <dt>タスク管理ツール</dt>
+        <dd>やること</dd>
+        <p>ゴールは<strong>完了</strong>。終わったら消える。買い物、提出、返信。</p>
+      </div>
+      <div>
+        <dt>Thought Recall Reminder</dt>
+        <dd><span class="mark">考えること</span></dd>
+        <p>
+          ゴールは完了ではない。<strong>思考の痕跡</strong>を積み重ねる。
+          今日の献立、来期のチーム編成、引っ越すかどうか。
+        </p>
+      </div>
+    </dl>
+    <p>
+      答えが出ることより、考え続けることに価値がある問いがある。
+      それらは終わらないし、終わらせなくていい。
+    </p>
+  </section>
+
+  <section>
+    <div class="prose">
+      <p class="eyebrow">流れ</p>
+      <h2>預けてから、戻ってくるまで</h2>
+      <p>以下はすべて、実際に動いているシステムが出した文字列である。</p>
+    </div>
+    <ol class="flow">
+
+      <li>
+        <div class="step-n">01</div>
+        <div class="step-body">
+          <h3>預ける</h3>
+          <p>一行で終わる。この時点で頭から手放せる。</p>
+          <div class="literal">$ thought-recall add "夕食の献立"</div>
+        </div>
+      </li>
+
+      <li>
+        <div class="step-n">02</div>
+        <div class="step-body">
+          <h3>次にいつ返すかが、その場で決まる</h3>
+          <p>決まった時刻と、<strong>なぜその時刻なのか</strong>が同時に出る。</p>
+          <div class="literal">登録した: 夕食の献立
+次の再通知: <b>2026-09-06 20:00</b></div>
+          <div class="because">
+            <span>根拠</span>
+            時間帯 [8, 12] 時は無応答の割合が 50% 以上だったため優先度を下げ、20 時を選んだ
+          </div>
+        </div>
+      </li>
+
+      <li>
+        <div class="step-n">03</div>
+        <div class="step-body">
+          <h3>Discord に届く</h3>
+          <p>
+            押しても反応しないボタンは置かない。Webhook は押下を受け取れないので、
+            入口はリンク1つに絞ってある。
+          </p>
+          <div class="literal">考えごとの再通知
+<b>[回答する]</b>
+
+あなたが登録した考えごと
+夕食の献立</div>
+        </div>
+      </li>
+
+      <li>
+        <div class="step-n">04</div>
+        <div class="step-body">
+          <h3>開くと、思い出す材料が並んでいる</h3>
+          <p>
+            問いだけを出しても、答えるには前回どう考えたかを思い出す手間が残る。
+            その手間ごと引き受ける。
+          </p>
+          <div class="literal">夕食の献立
+
+<b>21 回預けている。よく思いつくのは 18 時ごろ。</b>
+8月16日から9月5日まで。
+
+前は「和食にする」と答えている。今回もそれでどうか。
+過去の回答 3 件が同じ内容だったことによる
+
+  [ これで答える ]   [ もう出さない ]</div>
+          <p>
+            <strong>［これで答える］は一手で回答になる。</strong>
+            同意した答えを書き写す必要はない。違うと思えば自分の言葉で書ける。
+            候補は指示ではない。
+          </p>
+        </div>
+      </li>
+
+      <li>
+        <div class="step-n">05</div>
+        <div class="step-body">
+          <h3>答えた／答えなかったが、次の時刻を変える</h3>
+          <p>
+            通知を閉じたことは観測できないので、一定時間答えがなければ無応答として確定する。
+            この記録が 02 の判断に戻っていく。
+          </p>
+        </div>
+      </li>
+
+    </ol>
+  </section>
+
+  <section>
+    <div class="prose">
+      <p class="eyebrow">時刻の決め方</p>
+      <h2>決め方が正しい保証がないから、根拠を残す</h2>
+      <p>
+        いつ返すのが最適かは、まだ誰も知らない。だから決め方を1つに固定せず、
+        差し替えられる形にして、<strong>すべての決定に説明を付けた。</strong>
+        順に試して、最初に決まったものを採用する。
+      </p>
+    </div>
+    <ol class="policies">
+      <li><span class="ord">1</span><span><b>本人の指定</b> — <i>「来週」と指定があったので、7日後の 09:00 にした</i></span></li>
+      <li><span class="ord">2</span><span><b>応答の履歴</b> — <i>答えられなかった時間帯を避ける</i></span></li>
+      <li><span class="ord">3</span><span><b>既定ルール</b> — <i>指定がなければ、夜の可処分時間へ</i></span></li>
+      <li><span class="ord">—</span><span><b>そのあと空きへ寄せる</b> — <i>通知しない時間帯と、予定表が埋まっている時間を避ける</i></span></li>
+    </ol>
+    <div class="because">
+      <span>ずらしたときも残す</span>
+      「来週」と指定があったので、7日後の 09:00 にした。ただし予定が入っているので、
+      空いているところへずらした
+    </div>
+  </section>
+
+  <section>
+    <div class="prose">
+      <p class="eyebrow">貯まるもの</p>
+      <h2>自分が考えられる時間帯が見えてくる</h2>
+      <p>
+        通知が届いた時刻ごとに、答えたか・後回しにしたか・答えなかったかを記録する。
+        下は<strong>デモ用に作った履歴</strong>で、各時間帯 6 件ずつ。無応答の割合を示している。
+      </p>
+    </div>
+    <div class="bars">
+      <div class="bar-row">
+        <span class="hour">8 時</span>
+        <span class="track"><span class="fill" style="width:83%"></span></span>
+        <span class="pct">83%</span>
+      </div>
+      <div class="bar-row">
+        <span class="hour">12 時</span>
+        <span class="track"><span class="fill" style="width:50%"></span></span>
+        <span class="pct">50%</span>
+      </div>
+      <div class="bar-row">
+        <span class="hour">20 時</span>
+        <span class="track"><span class="fill good" style="width:2%"></span></span>
+        <span class="pct">0%</span>
+      </div>
+      <div class="scale">
+        <span></span>
+        <span class="ends"><span>0%</span><span>無応答の割合</span><span>100%</span></span>
+        <span></span>
+      </div>
+    </div>
+    <p>
+      朝に届いても答えられていない。この偏りが、次に返す時刻を決める入力になる。
+      使うほど、自分が考えられる時間帯へ寄っていく。
+    </p>
+  </section>
+
+  <section>
+    <div class="prose">
+      <p class="eyebrow">範囲</p>
+      <h2>作ったもの、作っていないもの</h2>
+    </div>
+    <div class="scope">
+      <div>
+        <h3>できること</h3>
+        <ul>
+          <li>考えごとを<b>預ける・一覧する・編集する・消す</b></li>
+          <li>返す時刻を決め、<b>根拠を必ず残す</b>。時刻は手で変えられる</li>
+          <li>Discord へまとめて通知し、1日の件数に上限を置く</li>
+          <li><b>登録していない問い</b>も、繰り返していれば見つけて出す</li>
+          <li>過去の回答から候補を作り、<b>一手で答えにできる</b></li>
+          <li>予定表（ICS）を読み、埋まっている時間を避ける</li>
+          <li>届き方の指標を出し、<b>悪い時間帯を自動で下げる</b></li>
+          <li>預けたものを<b>まとめて消す</b>。派生したデータも残らない</li>
+        </ul>
+      </div>
+      <div>
+        <h3>まだやっていないこと</h3>
+        <ul>
+          <li>
+            <b>多くの人に共通する問いの検出。</b>母集団が要るため、
+            単一利用者のいまは契約だけ定めてある。後から有効にできる形で
+            データを持っている
+          </li>
+          <li>
+            <b>公開の場に置くうえでの認証。</b>いまはリンクを持っているかの
+            確認にとどまる。何が足りないかは文書に列挙してある
+          </li>
+          <li>
+            <b>意味が同じ言い換えの吸収。</b>「夕食の献立」と「夕食の　献立？」は
+            同じ問いとして扱うが、「晩ごはん」までは束ねられない
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="closing">
+      考えごとは、頭の外に預ける。<br>
+      <span class="lift">Human Time は、思考に使う。</span>
+    </p>
+  </section>
+
+  <footer>
+    Thought Recall Reminder<br>
+    Python 3.11 / FastAPI / SQLite / APScheduler — Fly.io で常時稼働<br>
+    考えごとの本文は外部サービスへ出さない。候補もローカルの集計だけで作る。
+  </footer>
+
+</div>
