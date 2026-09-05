@@ -456,8 +456,10 @@ def create_app(deps: WebDependencies, *, lifespan: Any = None) -> FastAPI:
                     status=409,
                 )
 
+            # 記録するのは候補の言い回しではなく、それが提案している回答である。
+            # 言い回しを残すと、次回の候補がそれを元に作られて入れ子になる
             result = intake.submit(
-                target=topic_id, body=suggestion.text, at=deps.clock.now()
+                target=topic_id, body=suggestion.answer_body, at=deps.clock.now()
             )
             if isinstance(result, AnswerRejected):
                 status = REJECTION_STATUS[result.reason]

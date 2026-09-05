@@ -91,6 +91,7 @@ class FakeSuggestionGenerator:
 def suggestion(question_id: str) -> Suggestion:
     return Suggestion(
         id=f"s-{question_id}", question_id=question_id, text="前回と同じ和食はどうか",
+        answer_body="和食にする",
         basis=SuggestionBasis(answer_ids=("a1", "a2", "a3"), summary="過去3件の回答から"),
     )
 

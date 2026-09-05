@@ -124,6 +124,7 @@ class SuggestionGenerator:
             question_id=question_id,
             # 要件 8.4: 確定した指示ではなく候補として提示する
             text=f"前は「{latest.body}」と答えている。今回もそれでどうか。",
+            answer_body=latest.body,
             basis=SuggestionBasis(
                 answer_ids=answer_ids,
                 summary=(

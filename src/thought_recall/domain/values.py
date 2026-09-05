@@ -190,7 +190,12 @@ class Suggestion:
 
     id: str
     question_id: str
+    # 画面に出す言い回し。問いかけの形をとる（要件 8.4: 断定しない）
     text: str
+    # 提案している回答そのもの。採用したときに記録されるのはこちらである。
+    # `text` を記録すると、次回の候補がその言い回しを元に作られて入れ子になり、
+    # 回答履歴が「候補の履歴」に化ける
+    answer_body: str
     basis: SuggestionBasis
 
 

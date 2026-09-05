@@ -326,7 +326,10 @@ def test_採用すると候補が回答として記録される(ctx, database):
     assert response.status_code == 200
     recorded = [a for a in ctx["answers"].list_for_question(topic.question_id)
                 if a.topic_id == topic.id]
-    assert [a.body for a in recorded] == [suggestion.text]
+    # 記録されるのは候補の言い回しではなく、それが提案している回答である。
+    # 言い回しを残すと、次回の候補がそれを元に作られて入れ子になる
+    assert [a.body for a in recorded] == [suggestion.answer_body]
+    assert suggestion.answer_body == "和食にする"
 
 
 def test_採用した対象は回答済みになる(ctx, database):

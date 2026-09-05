@@ -234,6 +234,7 @@ def test_提案とその根拠が表示される(ctx):
     topic = make_topic(ctx)
     ctx["suggestions"]._by_question[topic.question_id] = Suggestion(
         id="s1", question_id=topic.question_id, text="前回と同じ和食はどうか",
+        answer_body="和食にする",
         basis=SuggestionBasis(answer_ids=("a1",), summary="過去3件の回答から"),
     )
     link = issue(ctx, topic)

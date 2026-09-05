@@ -196,3 +196,29 @@ def test_提案は対象の問いを指す(generator, answers):
     seed(answers, ["和食にする"] * 3)
 
     assert generator.generate(QUESTION, min_history=3).question_id == QUESTION
+
+
+# --- 採用が回答として記録できる形か -----------------------------------------
+
+
+def test_候補は提案している回答そのものを持つ(generator, answers):
+    # 画面に出す言い回しは問いかけの形をとる（要件 8.4）。それをそのまま
+    # 回答として記録すると、次回の候補がその言い回しを元に作られ、
+    # 回答履歴が「候補の履歴」に化ける
+    seed(answers, ["和食にする"] * 3)
+
+    suggestion = generator.generate(QUESTION, min_history=3)
+
+    assert suggestion.answer_body == "和食にする"
+    assert suggestion.text != suggestion.answer_body, "言い回しと回答が同じでは区別が消える"
+
+
+def test_候補を採用して記録しても入れ子にならない(generator, answers):
+    # 採用で記録した本文から、次の候補が同じ形で作れること
+    seed(answers, ["和食にする"] * 3)
+    first = generator.generate(QUESTION, min_history=3)
+
+    record(answers, first.answer_body, at=NOW + timedelta(days=9), index=9)
+
+    second = generator.generate(QUESTION, min_history=3)
+    assert second.answer_body == "和食にする"
