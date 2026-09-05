@@ -1,0 +1,46 @@
+{
+  "feature_name": "thought-recall-reminder",
+  "created_at": "2026-09-05T09:04:28Z",
+  "updated_at": "2026-09-06T00:00:00Z",
+  "language": "ja",
+  "phase": "implementation-complete",
+  "approvals": {
+    "requirements": {
+      "generated": true,
+      "approved": true
+    },
+    "design": {
+      "generated": true,
+      "approved": true
+    },
+    "tasks": {
+      "generated": true,
+      "approved": true
+    }
+  },
+  "ready_for_implementation": true,
+  "scope": {
+    "delivery_stage": "mock-hosted",
+    "notification_channel": "discord-incoming-webhook",
+    "user_model": "single-user",
+    "included_requirements": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "deferred_requirements": [
+      5
+    ],
+    "deferral_rationale": "要件5（多くの利用者に共通する問いの検出）はマルチユーザー前提のため、単一ユーザーのモック段階では設計のみ行い実装を後続フェーズへ送る。データの持ち方は要件5を後から有効化できる形を維持する。",
+    "notes": "Discord Incoming Webhook は送信専用のため、回答の受信（要件7）は別経路として設計する。回答は通知内リンク（トークン付き）で開く Web ページを主経路とし、CLI を副次経路として残す。後続で discord.py Bot を同一契約で追加できる。サーバーは LAN バインドから公開ホスティング（Fly.io、TLS 終端の背後・1インスタンス固定）へ拡張した。公開網向けの到達制御の強化（CONSOLE_TOKEN の Cookie 化、Referrer-Policy 等のヘッダ、レート制限）は本フェーズでは行っておらず、継続運用へ移す前に塞ぐ。design.md の Security Considerations に列挙してある。",
+    "answer_intake": "public-web-server",
+    "hosting": "fly.io-single-instance",
+    "calendar_integration": "ICS 購読（読み取りのみ）。占有区間だけを取り、件名・参加者は読まない。時刻決定はレジストリの後処理として抑止時間帯と同列に扱う。CALENDAR_ICS_URL 未設定でも全機能が成立する。"
+  }
+}

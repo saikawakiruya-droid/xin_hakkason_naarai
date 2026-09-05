@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}考えごとが返ってきた{% endblock %}
+{% block content %}
+<h1>返ってきた</h1>
+<p class="lede">あのとき預けたこと。いま考えられるなら、答えを残しておく。</p>
+
+{% if message %}<p class="notice">{{ message }}</p>{% endif %}
+
+{% for item in items %}
+<div class="slip">
+  <div class="when"><span class="when-day">{{ item.elapsed }}</span></div>
+  <p class="subject">{{ item.text }}</p>
+
+  {% if item.evidence %}
+  <p class="basis">
+    この問いは {{ item.evidence.occurrence_count }} 回預けている。
+    よく思いつくのは {{ item.evidence.representative_local_hour }} 時ごろ。
+    {{ item.evidence.period_start.date() }} から {{ item.evidence.period_end.date() }} まで。
+  </p>
+  {% endif %}
+
+  {% if item.suggestion %}
+  <div class="suggestion">
+    <p>{{ item.suggestion.text }}</p>
+    <p class="basis">{{ item.suggestion.basis.summary }}</p>
+    <div class="acts">
+      <form method="post" action="/suggestions/{{ item.suggestion.id }}/feedback?a={{ token }}">
+        <input type="hidden" name="question_id" value="{{ item.suggestion.question_id }}">
+        <input type="hidden" name="topic_id" value="{{ item.topic_id }}">
+        <button type="submit" name="accepted" value="true">これで答える</button>
+        <button type="submit" name="accepted" value="false" class="quiet">もう出さない</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endfor %}
+
+<form method="post" action="/answer/{{ token }}">
+  <h2>考えたこと</h2>
+  <label for="answer-body">いま思ったことをそのまま</label>
+  <textarea id="answer-body" name="body" autofocus>{{ submitted_body }}</textarea>
+  <div class="acts">
+    <button type="submit" class="primary">残す</button>
+  </div>
+</form>
+
+<form method="post" action="/answer/{{ token }}/defer">
+  <div class="acts">
+    <button type="submit" class="quiet">いまは考えない。あとでまた出す</button>
+  </div>
+</form>
+{% endblock %}

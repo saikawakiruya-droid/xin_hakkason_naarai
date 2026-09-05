@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}預けたこと{% endblock %}
+{% block content %}
+<h1>預けたこと</h1>
+<p class="lede">思いついたことを預けると、考えられそうな時刻に返ってくる。</p>
+
+{% if message %}<p class="notice">{{ message }}</p>{% endif %}
+
+<form class="deposit" method="post" action="/topics?t={{ console_token }}">
+  <label for="body">いま浮かんでいること</label>
+  <textarea id="body" name="body" placeholder="夕食の献立" autofocus>{{ submitted_body }}</textarea>
+
+  <div class="chips" role="group" aria-label="いつ返す">
+    {% for value, caption in periods %}
+    <input type="radio" id="p{{ loop.index }}" name="desired_period" value="{{ value }}"
+           {% if submitted_desired_period == value %}checked{% endif %}>
+    <label for="p{{ loop.index }}">{{ caption }}</label>
+    {% endfor %}
+  </div>
+
+  <button type="submit" class="primary">預ける</button>
+</form>
+
+{% for entry in topics %}
+<div class="slip">
+  <div class="when">
+    {% if entry.schedule %}
+      <span class="when-day">{{ entry.day }}</span>
+      <span class="when-time">{{ entry.schedule.scheduled_at.astimezone(timezone).strftime("%H:%M") }}</span>
+    {% else %}
+      <span class="when-none">予定なし</span>
+    {% endif %}
+  </div>
+
+  <p class="subject">{{ entry.topic.body }}</p>
+
+  {% if entry.schedule %}
+  <p class="reason">{{ entry.schedule.rationale.detail }}</p>
+  {% else %}
+  <p class="reason">返す時刻が決まっていない。{{ entry.topic.status }}のまま預かっている。</p>
+  {% endif %}
+
+  <div class="acts">
+    {% if entry.topic.question_id %}
+    <a class="btn" href="/history/{{ entry.topic.question_id }}?t={{ console_token }}">これまでの答え</a>
+    {% endif %}
+    <form method="post" action="/topics/{{ entry.topic.id }}/delete?t={{ console_token }}">
+      <button type="submit" class="quiet">消す</button>
+    </form>
+  </div>
+
+  <details class="revise">
+    <summary>直す</summary>
+    <div>
+      {% if entry.schedule %}
+      <form method="post" action="/topics/{{ entry.topic.id }}/reschedule?t={{ console_token }}">
+        <label for="at-{{ entry.topic.id }}">いまは {{ entry.schedule.scheduled_at.astimezone(timezone).strftime("%Y-%m-%d %H:%M") }} に返す</label>
+        <input id="at-{{ entry.topic.id }}" type="datetime-local" name="scheduled_at"
+               value="{{ entry.schedule.scheduled_at.astimezone(timezone).strftime('%Y-%m-%dT%H:%M') }}">
+        <button type="submit">この時刻にする</button>
+      </form>
+      {% endif %}
+      <form method="post" action="/topics/{{ entry.topic.id }}/edit?t={{ console_token }}">
+        <label for="e-{{ entry.topic.id }}">預けた内容</label>
+        <input id="e-{{ entry.topic.id }}" type="text" name="body" value="{{ entry.topic.body }}">
+        <button type="submit">書き直す</button>
+      </form>
+    </div>
+  </details>
+</div>
+{% else %}
+<p class="empty">まだ何も預かっていない。上の欄に、あとで考えたいことを書く。</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,37 @@
+# Fly.io へのデプロイ定義。
+#
+# **台数を1に固定する。** スケジューラと Web サーバーは同一プロセスで動き、
+# SQLite への書き込み主体を1つに保つ前提で設計されている（design.md）。
+# 増やすと同じ予定を複数のマシンが同時に拾い、通知が重複する。
+
+app = "thought-recall-reminder"
+primary_region = "nrt"
+
+[build]
+
+[env]
+  # 待ち受けポート。Dockerfile と internal_port に揃える
+  PORT = "8080"
+  # 永続ボリューム上のデータベース。ボリューム外に置くと再起動で消える
+  DATABASE_PATH = "/data/thought_recall.db"
+  USER_TIMEZONE = "Asia/Tokyo"
+
+# 預けた考えごと、回答、予定、スケジューラのジョブ表がここに乗る。
+# 単一マシン前提なので、ボリュームも1つでよい
+[[mounts]]
+  source = "recall_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # 止めない。通知は予定時刻に自ら発火するもので、リクエストが来てから
+  # 起きるのでは間に合わない。自動停止を許すと、誰もアクセスしていない
+  # 夜間の通知がまるごと落ちる
+  auto_stop_machines = false
+  auto_start_machines = false
+  min_machines_running = 1
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}届き方{% endblock %}
+{% block content %}
+<h1>届き方</h1>
+<p class="lede">
+  いつ出せば答えられるかは、まだ分かっていない。ここに溜まる記録を見て決める。
+</p>
+
+<dl class="rates">
+  <div class="rate">
+    <dt>回答</dt>
+    <dd>{{ "%.0f"|format(overall.answered_rate * 100) }}<small>% ／ {{ overall.answered }} 件</small></dd>
+  </div>
+  <div class="rate">
+    <dt>後回し</dt>
+    <dd>{{ "%.0f"|format(overall.deferred_rate * 100) }}<small>% ／ {{ overall.deferred }} 件</small></dd>
+  </div>
+  <div class="rate">
+    <dt>無応答</dt>
+    <dd>{{ "%.0f"|format(overall.no_response_rate * 100) }}<small>% ／ {{ overall.no_response }} 件</small></dd>
+  </div>
+</dl>
+<p class="reason">答えたかどうかが確定した {{ overall.total }} 件を母数にしている。</p>
+
+<h2>時間帯ごと</h2>
+{% if by_hour %}
+<table>
+  <tr><th>時刻</th><th>回答</th><th>後回し</th><th>無応答</th></tr>
+  {% for hour, summary in by_hour %}
+  <tr>
+    <td>{{ hour }} 時</td>
+    <td>{{ "%.0f"|format(summary.answered_rate * 100) }}%</td>
+    <td>{{ "%.0f"|format(summary.deferred_rate * 100) }}%</td>
+    <td>{{ "%.0f"|format(summary.no_response_rate * 100) }}%</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="empty">まだ通知を出していない。</p>
+{% endif %}
+
+<h2>何を混ぜたか</h2>
+{% if sources %}
+<table>
+  <tr><th>出どころ</th><th>件数</th></tr>
+  {% for source, count in sources %}
+  <tr><td>{{ source }}</td><td>{{ count }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="empty">まだ通知を出していない。</p>
+{% endif %}
+
+<h2>この時刻にした理由</h2>
+{% for schedule in schedules %}
+<div class="slip">
+  <div class="when">
+    <span class="when-day">{{ schedule.rationale.kind }}</span>
+    <span class="when-time">{{ schedule.scheduled_at.astimezone(timezone).strftime("%H:%M") }}</span>
+  </div>
+  <p class="subject">{{ schedule.rationale.policy_name }}</p>
+  <p class="reason">{{ schedule.rationale.detail }}</p>
+</div>
+{% else %}
+<p class="empty">まだ予定がない。</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}決めごと{% endblock %}
+{% block content %}
+<h1>決めごと</h1>
+<p class="lede">どう届くかは、自分で決める。届き方が合わないまま使い続けても、預ける気は起きない。</p>
+
+{% if message %}<p class="notice">{{ message }}</p>{% endif %}
+
+<form method="post" action="/settings?t={{ console_token }}">
+  <h2>届かせない時間</h2>
+  <div class="chips">
+    <input type="checkbox" id="quiet-enabled" name="quiet_enabled"
+           {% if preferences.quiet_hours %}checked{% endif %}>
+    <label for="quiet-enabled">この時間帯には通知しない</label>
+  </div>
+  <label for="quiet-start">始まり（{{ timezone.key }}）</label>
+  <input type="text" id="quiet-start" name="quiet_start" inputmode="numeric"
+         placeholder="23:00"
+         value="{% if preferences.quiet_hours %}{{ '%02d:%02d'|format(preferences.quiet_hours.start.hour, preferences.quiet_hours.start.minute) }}{% endif %}">
+  <label for="quiet-end">明け</label>
+  <input type="text" id="quiet-end" name="quiet_end" inputmode="numeric"
+         placeholder="07:00"
+         value="{% if preferences.quiet_hours %}{{ '%02d:%02d'|format(preferences.quiet_hours.end.hour, preferences.quiet_hours.end.minute) }}{% endif %}">
+  <p class="basis">始まりが明けより遅ければ、日付をまたぐ指定になる（23:00-07:00 など）。</p>
+
+  <h2>1日に届く数</h2>
+  <label for="daily-limit">上限（超えた分は捨てず、翌日以降へ送る）</label>
+  <input type="text" id="daily-limit" name="daily_limit" inputmode="numeric"
+         value="{{ preferences.daily_limit }}">
+
+  <h2>自分で預けていない問い</h2>
+  <div class="chips">
+    <input type="checkbox" id="auto-include" name="auto_include_enabled"
+           {% if preferences.auto_include_enabled %}checked{% endif %}>
+    <label for="auto-include">繰り返している問いを通知に混ぜる</label>
+  </div>
+  <label for="max-detected">1回の通知に混ぜる上限</label>
+  <input type="text" id="max-detected" name="max_detected_items" inputmode="numeric"
+         value="{{ preferences.max_detected_items }}">
+  <p class="basis">混ぜるのをやめても、預けた考えごとの通知は変わらず届く。</p>
+
+  <h2>答えなかったと見なすまで</h2>
+  <label for="no-response-hours">時間（この長さを過ぎたら、改めて予定を立て直す）</label>
+  <input type="text" id="no-response-hours" name="no_response_hours" inputmode="numeric"
+         value="{{ (preferences.no_response_timeout.total_seconds() / 3600)|round|int }}">
+
+  <h2>ほかの人との集計</h2>
+  <div class="chips">
+    <input type="checkbox" id="common-opt-in" name="common_opt_in"
+           {% if preferences.common_opt_in %}checked{% endif %}>
+    <label for="common-opt-in">多くの人が抱える問いの集計に加わる</label>
+  </div>
+  <p class="basis">加わっても、渡すのは問いの形だけで、答えた中身は渡さない。</p>
+
+  <div class="acts">
+    <button type="submit" class="primary">保存する</button>
+  </div>
+</form>
+
+<h2>全部消す</h2>
+<p class="basis">
+  預けた考えごと、答え、見つかった問い、候補の採否まで消す。取り消せない。
+  消した後も、この画面の決めごとだけは初期の値で置き直される。
+</p>
+<form method="post" action="/settings/purge?t={{ console_token }}">
+  <label for="purge-confirmation">確認のため「{{ confirmation }}」と入力する</label>
+  <input type="text" id="purge-confirmation" name="confirmation" autocomplete="off">
+  <div class="acts">
+    <button type="submit" class="warn">消す</button>
+  </div>
+</form>
+{% endblock %}

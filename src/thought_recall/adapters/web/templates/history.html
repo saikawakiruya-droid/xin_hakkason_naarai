@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}これまでの答え{% endblock %}
+{% block content %}
+<h1>これまでの答え</h1>
+<p class="lede">同じ問いに、これまでどう答えてきたか。</p>
+
+<div class="slip">
+  <div class="when"><span class="when-day">問い</span></div>
+  <p class="subject">{{ question.representative_text }}</p>
+</div>
+
+{% for answer in answers %}
+<div class="slip">
+  <div class="when">
+    <span class="when-day">{{ answer.answered_at.astimezone(timezone).strftime("%m月%d日") }}</span>
+    <span class="when-time">{{ answer.answered_at.astimezone(timezone).strftime("%H:%M") }}</span>
+  </div>
+  <p class="subject">{{ answer.body }}</p>
+  <div class="acts">
+    <form method="post" action="/answers/{{ answer.id }}/delete?t={{ console_token }}">
+      <button type="submit" class="warn">この答えを消す</button>
+    </form>
+  </div>
+</div>
+{% else %}
+<p class="empty">この問いにはまだ答えていない。</p>
+{% endfor %}
+
+<a class="rehome" href="/topics?t={{ console_token }}">預けたことへ戻る</a>
+{% endblock %}

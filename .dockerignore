@@ -1,0 +1,15 @@
+# 実行に不要なものを送らない。ビルド文脈が小さいほど再ビルドが速い
+.venv/
+.git/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.pyc
+tests/
+.kiro/
+.claude/
+*.db
+*.db-journal
+*.pdf
+*.textClipping
+.DS_Store

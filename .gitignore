@@ -1,0 +1,27 @@
+# 実行環境
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# ツールのキャッシュ
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# データベース。預けた考えごとそのものが入る。**絶対に追跡しない**
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# 秘匿値。Webhook URL と予定表の購読 URL が入りうる
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+*.textClipping

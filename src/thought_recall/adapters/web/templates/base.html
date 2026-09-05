@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>{% block title %}考えごと{% endblock %}</title>
+  <style>
+    /*
+      夜に、手元の端末で開かれる前提の面。藍を地に、時刻だけを真鍮で立てる。
+      このシステムで一番の情報は「いつ返ってくるか」なので、そこに色を使い、
+      ほかは黙らせる。
+    */
+    :root {
+      --ground: #16233A;
+      --raised: #1D2B45;
+      --edge:   #2C3D5C;
+      --text:   #E6EAF2;
+      --muted:  #93A1BC;
+      --brass:  #D6B26B;
+      --suou:   #B4626C;
+
+      --step-0: 1rem;
+      --step-1: 1.25rem;
+      --step-2: 1.563rem;
+      --step--1: 0.82rem;
+
+      --gap: 1rem;
+      --rail: 5.5rem;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--ground);
+      color: var(--text);
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+                   "Noto Sans JP", system-ui, sans-serif;
+      font-size: var(--step-0);
+      line-height: 1.75;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .sheet { max-width: 34rem; margin: 0 auto; padding: 1.25rem 1rem 4rem; }
+
+    h1 {
+      font-size: var(--step-2);
+      font-weight: 600;
+      letter-spacing: .02em;
+      margin: .25rem 0 .25rem;
+    }
+    h2 { font-size: var(--step-1); font-weight: 600; margin: 2rem 0 .5rem; }
+    .lede { color: var(--muted); margin: 0 0 1.75rem; font-size: var(--step--1); }
+
+    /* 面をまたぐ移動。トークンは各リンクが持ち回る */
+    nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-bottom: 1.5rem; }
+    nav a {
+      color: var(--muted); text-decoration: none;
+      font-size: var(--step--1); padding: .2rem 0;
+      border-bottom: 1px solid transparent;
+    }
+    nav a:hover, nav a:focus-visible { color: var(--text); border-bottom-color: var(--brass); }
+    nav a[aria-current="page"] { color: var(--text); border-bottom-color: var(--brass); }
+
+    /* 一件ずつの札。左の柱が「いつ」、右が「なにを」 */
+    .slip {
+      display: grid;
+      grid-template-columns: var(--rail) 1fr;
+      gap: 0 var(--gap);
+      padding: 1rem 0;
+      border-top: 1px solid var(--edge);
+    }
+    .slip:last-child { border-bottom: 1px solid var(--edge); }
+
+    .when { grid-row: 1 / span 4; }
+    .when-day {
+      display: block; color: var(--muted);
+      font-size: var(--step--1); letter-spacing: .04em;
+    }
+    .when-time {
+      display: block; color: var(--brass);
+      font-size: var(--step-2); font-weight: 600;
+      font-variant-numeric: tabular-nums; letter-spacing: .01em;
+      line-height: 1.3;
+    }
+    .when-none { color: var(--muted); font-size: var(--step--1); }
+
+    .subject { font-size: var(--step-1); margin: 0; }
+    .reason, .meta { color: var(--muted); font-size: var(--step--1); margin: .35rem 0 0; }
+    .meta a { color: var(--muted); }
+
+    /* 操作。並べても賑やかにならないよう、境界だけで示す */
+    .acts { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+    .acts form { display: contents; }
+
+    details.revise { margin-top: .6rem; }
+    details.revise summary {
+      color: var(--muted); font-size: var(--step--1);
+      cursor: pointer; list-style: none; width: fit-content;
+    }
+    details.revise summary::-webkit-details-marker { display: none; }
+    details.revise summary::before { content: "＋ "; }
+    details.revise[open] summary::before { content: "− "; }
+    details.revise summary:hover { color: var(--text); }
+    details.revise > div {
+      border-left: 2px solid var(--edge); padding-left: .8rem; margin-top: .6rem;
+    }
+    details.revise label { margin-top: .6rem; }
+    details.revise button { margin-top: .5rem; }
+
+    button, .btn {
+      font: inherit; font-size: var(--step--1); text-decoration: none;
+      display: inline-block; line-height: 1.5;
+      color: var(--text); background: transparent;
+      border: 1px solid var(--edge); border-radius: .25rem;
+      padding: .4rem .7rem; cursor: pointer;
+    }
+    button:hover, .btn:hover { border-color: var(--brass); }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--brass); outline-offset: 2px;
+    }
+    button.primary {
+      background: var(--brass); border-color: var(--brass); color: #16233A;
+      font-weight: 600;
+    }
+    button.quiet { color: var(--muted); }
+    button.warn { color: var(--suou); border-color: var(--suou); }
+
+    label { display: block; font-size: var(--step--1); color: var(--muted); margin-bottom: .3rem; }
+    textarea, input[type="text"], input[type="datetime-local"] {
+      width: 100%; font: inherit; color: var(--text);
+      background: var(--raised); border: 1px solid var(--edge);
+      border-radius: .3rem; padding: .6rem .7rem;
+    }
+    textarea { min-height: 5.5rem; resize: vertical; }
+
+    /* 預ける口。いつでも先頭にあり、一手で終わる */
+    .deposit {
+      background: var(--raised); border: 1px solid var(--edge);
+      border-radius: .5rem; padding: 1rem; margin-bottom: 2rem;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0 1rem; }
+    .chips input { position: absolute; opacity: 0; pointer-events: none; }
+    .chips label {
+      margin: 0; padding: .35rem .7rem; border: 1px solid var(--edge);
+      border-radius: 999px; color: var(--muted); cursor: pointer;
+    }
+    .chips input:checked + label { color: var(--brass); border-color: var(--brass); }
+    .chips input:focus-visible + label { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+    .notice {
+      border-left: 3px solid var(--suou); background: var(--raised);
+      padding: .7rem .9rem; border-radius: 0 .3rem .3rem 0; margin-bottom: 1.5rem;
+    }
+
+    .empty { color: var(--muted); padding: 2rem 0; border-top: 1px solid var(--edge); }
+
+    /* 検出の根拠・提案の根拠。読ませたいので本文と同じ幅で置く */
+    .basis {
+      border-left: 2px solid var(--edge); padding-left: .8rem;
+      color: var(--muted); font-size: var(--step--1); margin: .6rem 0 0;
+    }
+    .suggestion {
+      background: var(--raised); border: 1px solid var(--edge);
+      border-radius: .4rem; padding: .8rem; margin: .75rem 0 0;
+    }
+    .suggestion p { margin: 0 0 .4rem; }
+
+    /* 指標。数字を柱にする */
+    .rates { display: flex; gap: 1.5rem; flex-wrap: wrap; margin: 0 0 1.5rem; }
+    .rate dt { color: var(--muted); font-size: var(--step--1); }
+    .rate dd {
+      margin: 0; color: var(--brass); font-size: var(--step-2);
+      font-weight: 600; font-variant-numeric: tabular-nums;
+    }
+    .rate dd small { color: var(--muted); font-size: var(--step--1); font-weight: 400; }
+
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: .5rem .5rem .5rem 0; border-bottom: 1px solid var(--edge); }
+    th { color: var(--muted); font-size: var(--step--1); font-weight: 500; }
+
+    .rehome { display: inline-block; margin-top: 2rem; color: var(--muted); font-size: var(--step--1); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      button, .btn, nav a { transition: border-color .15s, color .15s; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    {% if console_token %}
+    <nav>
+      <a href="/topics?t={{ console_token }}" {% if page == 'topics' %}aria-current="page"{% endif %}>預けたこと</a>
+      <a href="/detections?t={{ console_token }}" {% if page == 'detections' %}aria-current="page"{% endif %}>繰り返す問い</a>
+      <a href="/metrics?t={{ console_token }}" {% if page == 'metrics' %}aria-current="page"{% endif %}>届き方</a>
+      <a href="/settings?t={{ console_token }}" {% if page == 'settings' %}aria-current="page"{% endif %}>決めごと</a>
+    </nav>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

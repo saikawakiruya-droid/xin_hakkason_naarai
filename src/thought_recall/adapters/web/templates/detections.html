@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}繰り返す問い{% endblock %}
+{% block content %}
+<h1>繰り返す問い</h1>
+<p class="lede">
+  何度も預けている問いは、預けなくても通知に混ぜる。見当違いのものが
+  混ざっていたら、ここで外す。
+</p>
+
+{% if message %}<p class="notice">{{ message }}</p>{% endif %}
+
+{% for item in detections %}
+<div class="slip">
+  <div class="when">
+    <span class="when-day">{{ item.record.evidence.representative_local_hour }} 時ごろ</span>
+    <span class="when-time">{{ item.record.evidence.occurrence_count }}<small> 回</small></span>
+  </div>
+  <p class="subject">{{ item.text }}</p>
+  <p class="basis">
+    {{ item.record.evidence.period_start.date() }} から
+    {{ item.record.evidence.period_end.date() }} までに
+    {{ item.record.evidence.occurrence_count }} 回、
+    おおむね {{ item.record.evidence.representative_local_hour }} 時に預けている。
+    {% if item.record.rejection_count %}
+    これまで {{ item.record.rejection_count }} 回見送った。
+    {% endif %}
+  </p>
+  <div class="acts">
+    <form method="post" action="/detections/{{ item.record.id }}/reject?t={{ console_token }}">
+      <button type="submit" class="quiet">今回は見送る</button>
+    </form>
+    <form method="post" action="/detections/{{ item.record.id }}/suppress?t={{ console_token }}">
+      <button type="submit" class="warn">もう出さない</button>
+    </form>
+  </div>
+</div>
+{% else %}
+<p class="empty">まだ繰り返しは見つかっていない。同じことを何度か預けると、ここに出る。</p>
+{% endfor %}
+{% endblock %}

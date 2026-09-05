@@ -1,0 +1,47 @@
+[project]
+name = "thought-recall-reminder"
+version = "0.1.0"
+description = "考えたいことを預かり、適切なタイミングで再提示するシステム"
+requires-python = ">=3.11"
+dependencies = [
+    # スケジューラ: 4.0 はプレリリースのため上限を固定する
+    "apscheduler>=3.11,<4",
+    "sqlalchemy>=2.0,<3",
+    "httpx>=0.27",
+    "fastapi>=0.115",
+    # フォーム送信の受け取りに必要。回答は HTML フォームから届く
+    "python-multipart>=0.0.9",
+    "uvicorn>=0.30",
+    "jinja2>=3.1",
+    "typer>=0.12",
+    "rapidfuzz>=3.9",
+    "neologdn>=0.5.3",
+    # 予定表の購読。繰り返し予定を展開しないと定例の打ち合わせが素通りする
+    "icalendar>=6.0",
+    "recurring-ical-events>=3.0",
+]
+
+[project.scripts]
+# 端末からの入口。回答・一覧・起動をここに集約する
+thought-recall = "thought_recall.cli:app"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/thought_recall"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
